@@ -1,0 +1,24 @@
+name: PvPKits
+version: 1.0.0
+main: dev.pvpkits.PvPKits
+api-version: '1.21'
+description: PvP gamemode kits with passives, abilities and ultimates.
+authors: [ PvPKits ]
+
+commands:
+  kit:
+    description: Open the ability menu or get an ability item.
+    usage: /kit [list|info|clear|reload|<ability>] [player]
+    aliases: [ kits, abilities ]
+  ability:
+    description: Trigger an ability (useful for keybind mods / macros).
+    usage: /ability <1|2|ult>
+    aliases: [ ab ]
+
+permissions:
+  pvpkits.use:
+    description: Pick and use kits.
+    default: true
+  pvpkits.admin:
+    description: Reload config and give kits to other players.
+    default: op
