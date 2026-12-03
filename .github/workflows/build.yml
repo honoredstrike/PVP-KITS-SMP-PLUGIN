@@ -1,0 +1,44 @@
+name: Build PvPKits
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.14.3'
+      - name: Build plugin jar
+        run: gradle build --no-daemon
+      - name: Zip resource pack
+        run: cd resourcepack && zip -rX ../PvPKits-ResourcePack.zip pack.mcmeta pack.png assets
+      - name: Resource pack SHA-1
+        run: sha1sum PvPKits-ResourcePack.zip | tee resourcepack-sha1.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PvPKits
+          path: |
+            build/libs/*.jar
+            PvPKits-ResourcePack.zip
+            resourcepack-sha1.txt
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: PvPKits build ${{ github.run_number }}
+          body_path: resourcepack-sha1.txt
+          files: |
+            build/libs/*.jar
+            PvPKits-ResourcePack.zip
